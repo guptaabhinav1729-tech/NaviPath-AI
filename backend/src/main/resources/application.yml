@@ -1,0 +1,109 @@
+server:
+  port: ${SERVER_PORT:9091}
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: NaviPath AI
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/navipath_ai?useUnicode=true&characterEncoding=UTF-8&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&tinyInt1isBit=false&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:navipath_app}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: NaviPathHikariPool
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 20000
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      data-source-properties:
+        tinyInt1isBit: "false"
+        connectionTimeZone: "UTC"
+        forceConnectionTimeZoneToSession: "true"
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+        type:
+          preferred_boolean_jdbc_type: TINYINT
+          preferred_instant_jdbc_type: TIMESTAMP
+    show-sql: false
+    open-in-view: false
+  sql:
+    init:
+      mode: never
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+    clean-disabled: true
+    locations: classpath:db/migration
+  ai:
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY:}
+        chat:
+          model: ${GEMINI_MODEL:gemini-3-flash-preview}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+      probes:
+        enabled: false
+
+# Cross-Origin Resource Sharing (CORS) Configuration
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5174}
+
+# Security and JWT Token Settings (ADR-010, ADR-012, ADR-013, ADR-024, ADR-031, DEC-006)
+jwt:
+  secret: ${JWT_SECRET}
+  issuer: ${JWT_ISSUER:navipath-ai}
+  audience: ${JWT_AUDIENCE:navipath-ai-spa}
+  access-ttl: ${JWT_ACCESS_TTL:PT15M}
+  refresh-ttl: ${REFRESH_TOKEN_TTL:P7D}
+
+app:
+  cookie:
+    secure: ${COOKIE_SECURE:false}
+
+# AI Integration Configuration (ADR-025, DEC-005 — gated to M11)
+ai:
+  gemini:
+    api-key: ${GEMINI_API_KEY:}
+    model: ${GEMINI_MODEL:gemini-3-flash-preview}
+    enabled: ${AI_ENABLED:false}
+    timeout-seconds: 15
+    max-retries: 2
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+app:
+  cookie:
+    secure: ${COOKIE_SECURE:true}

@@ -1,0 +1,76 @@
+server:
+  port: 0
+
+spring:
+  application:
+    name: NaviPath AI Test
+  datasource:
+    url: ${TEST_DB_URL:jdbc:mysql://localhost:3306/navipath_ai_test?useUnicode=true&characterEncoding=UTF-8&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&tinyInt1isBit=false&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${TEST_DB_USERNAME:navipath_test}
+    password: ${TEST_DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      data-source-properties:
+        tinyInt1isBit: "false"
+        connectionTimeZone: "UTC"
+        forceConnectionTimeZoneToSession: "true"
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+        type:
+          preferred_boolean_jdbc_type: TINYINT
+          preferred_instant_jdbc_type: TIMESTAMP
+    show-sql: false
+    open-in-view: false
+  sql:
+    init:
+      mode: never
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+    clean-disabled: true
+    locations: classpath:db/migration
+  ai:
+    model:
+      chat: none
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+      probes:
+        enabled: false
+
+cors:
+  allowed-origins: http://localhost:5174
+
+jwt:
+  secret: ${JWT_SECRET}
+  issuer: navipath-ai
+  audience: navipath-ai-spa
+  access-ttl: PT15M
+  refresh-ttl: P7D
+
+app:
+  cookie:
+    secure: false
+
+ai:
+  gemini:
+    api-key: ""
+    model: gemini-3-flash-preview
+    enabled: false
+    timeout-seconds: 5
+    max-retries: 1

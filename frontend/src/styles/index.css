@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --color-brand-ink: #0f172a;
+  --color-brand-primary: #0369a1;
+  --color-brand-primary-hover: #075985;
+  --color-brand-accent: #0f766e;
+  --color-brand-surface: #f8fafc;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #f8fafc;
+    color: #0f172a;
+    line-height: 1.5;
+    text-align: start;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  th {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :where(a:any-link, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid #0369a1;
+    outline-offset: 2px;
+  }
+
+  input,
+  select,
+  textarea {
+    font: inherit;
+    font-size: max(1rem, 1em);
+  }
+}
+
+/* Native <dialog> scroll containment and backdrop styling (modern-web-guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-inline-size: min(36rem, calc(100dvw - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+}
+
+dialog::backdrop {
+  background-color: rgb(15 23 42 / 0.55);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Accessible visually hidden utility keeping skip-links revealable on focus */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  border-radius: 0.5rem;
+  background-color: #0f172a;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Form validation after interaction (:user-invalid + explicit aria-invalid) */
+.np-control:is(:user-invalid, [aria-invalid="true"]) {
+  border-color: #b91c1c;
+  background-color: #fef2f2;
+}
+
+.np-control[aria-invalid="false"]:user-valid {
+  border-color: #0f766e;
+}
+
+/* Responsive container-driven data tables */
+.np-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.np-table-wrapper table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.np-table-wrapper thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Motion only when user has no reduced-motion preference */
+.np-spin {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .np-spin {
+    animation: np-rotate 0.8s linear infinite;
+  }
+}
+
+@keyframes np-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Windows Forced Colors fallback */
+@media (forced-colors: active) {
+  .np-card,
+  .np-control,
+  dialog:modal {
+    border: 1px solid CanvasText;
+  }
+
+  [aria-current="page"] {
+    outline: 2px solid Highlight;
+  }
+}
